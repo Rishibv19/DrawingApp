@@ -104,5 +104,10 @@ class DrawingView(context: Context, attrs: AttributeSet): View(context, attrs){
         canvasPaint = Paint(Paint.DITHER_FLAG)
     }
 
+    fun setColor(newColor: String) {
+        color = Color.parseColor("#$newColor")
+        drawPath.color = color
+    }
+
     internal inner class FingerPath(var color: Int, var brushThickness: Float): Path()
 }

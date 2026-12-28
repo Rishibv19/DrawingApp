@@ -2,6 +2,7 @@ package com.example.drawingapp
 
 import android.app.Dialog
 import android.os.Bundle
+import android.view.View
 import android.widget.ImageButton
 import android.widget.SeekBar
 import android.widget.TextView
@@ -10,7 +11,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : AppCompatActivity(), View.OnClickListener {
     private lateinit var drawingView: DrawingView
     private lateinit var brushButton: ImageButton
     // Retains the selected brush size
@@ -19,12 +20,20 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
+        val purpleButton = findViewById<ImageButton>(R.id.purple_button)
+        val redButton = findViewById<ImageButton>(R.id.red_button)
+        val greenButton = findViewById<ImageButton>(R.id.green_button)
+        val blueButton = findViewById<ImageButton>(R.id.blue_button)
 
         brushButton = findViewById(R.id.brush_button)
         drawingView = findViewById(R.id.drawing_view)
         brushButton.setOnClickListener {
             showBrushChooseDialog()
         }
+        purpleButton.setOnClickListener(this)
+        redButton.setOnClickListener(this)
+        greenButton.setOnClickListener(this)
+        blueButton.setOnClickListener(this)
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -49,14 +58,26 @@ class MainActivity : AppCompatActivity() {
                 seekBarTextView.text = progress.toString()
             }
 
-            override fun onStartTrackingTouch(seekBar: SeekBar?) {
-
-            }
-
-            override fun onStopTrackingTouch(seekBar: SeekBar?) {
-
-            }
+            override fun onStartTrackingTouch(seekBar: SeekBar?) {}
+            override fun onStopTrackingTouch(seekBar: SeekBar?) {}
         })
         brushDialog.show()
+    }
+
+    override fun onClick(view: View?) {
+        when(view?.id){
+            R.id.purple_button -> {
+                drawingView.setColor("CE93D8")
+            }
+            R.id.red_button -> {
+                drawingView.setColor("F8BBD0")
+            }
+            R.id.blue_button -> {
+                drawingView.setColor("90CAF9")
+            }
+            R.id.green_button -> {
+                drawingView.setColor("A5D6A7")
+            }
+        }
     }
 }
