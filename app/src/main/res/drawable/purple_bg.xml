@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Focused and pressed: Dark purple -->
+    <item
+        android:state_focused="true"
+        android:state_pressed="true">
+
+        <shape android:shape="rectangle">
+            <solid android:color="#4A148C" />
+            <corners android:radius="10dp" />
+        </shape>
+
+    </item>
+
+    <!-- Not focused but pressed: Dark purple -->
+    <item
+        android:state_focused="false"
+        android:state_pressed="true">
+
+        <shape android:shape="rectangle">
+            <solid android:color="#6A1B9A" />
+            <corners android:radius="10dp" />
+        </shape>
+
+    </item>
+
+    <!-- Default state: Light purple -->
+    <item
+        android:state_focused="false"
+        android:state_pressed="false">
+
+        <shape android:shape="rectangle">
+            <solid android:color="#CE93D8" />
+            <corners android:radius="10dp" />
+        </shape>
+
+    </item>
+
+</selector>
