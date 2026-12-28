@@ -7,6 +7,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.util.AttributeSet
+import android.util.TypedValue
 import android.view.MotionEvent
 import android.view.View
 import androidx.core.graphics.createBitmap
@@ -67,7 +68,7 @@ class DrawingView(context: Context, attrs: AttributeSet): View(context, attrs){
             }
 
             //event keeps firing continuously when the user keeps moving his fingers on the screen
-            //until they dont pick it up or remove
+            //until they don't pick it up or remove
             MotionEvent.ACTION_MOVE -> {
                 drawPath.lineTo(touchx!!, touchy!!)
             }
@@ -75,6 +76,7 @@ class DrawingView(context: Context, attrs: AttributeSet): View(context, attrs){
             //event will fire when the user stop and picks up their finger from the screen
             MotionEvent.ACTION_UP -> {
                 paths.add(drawPath)
+                //canvas.drawPath(drawPath, drawPaint) //Can you use for bitmap based saving
                 drawPath = FingerPath(color, brushSize)
             }
             else -> return false
@@ -83,7 +85,16 @@ class DrawingView(context: Context, attrs: AttributeSet): View(context, attrs){
         return true
     }
 
+    fun changeBrushSize(newSize: Float){
+        brushSize = TypedValue.applyDimension(
+            TypedValue.COMPLEX_UNIT_DIP,
+            newSize, resources.displayMetrics
+        )
+        drawPaint.strokeWidth = brushSize
+    }
+
     private fun setUpDrawing(){
+        brushSize = 10.toFloat()
         drawPaint = Paint()
         drawPath = FingerPath(color, brushSize)
         drawPaint.color = color
@@ -91,7 +102,6 @@ class DrawingView(context: Context, attrs: AttributeSet): View(context, attrs){
         drawPaint.strokeJoin = Paint.Join.ROUND
         drawPaint.strokeCap = Paint.Cap.ROUND
         canvasPaint = Paint(Paint.DITHER_FLAG)
-        brushSize = 20.toFloat()
     }
 
     internal inner class FingerPath(var color: Int, var brushThickness: Float): Path()
