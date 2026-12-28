@@ -1,3 +1,8 @@
 <resources>
     <string name="app_name">DrawingApp</string>
+    <string name="brush">brush</string>
+    <string name="save">save</string>
+    <string name="gallery">gallery</string>
+    <string name="colorpicker">colorpicker</string>
+    <string name="undo">Undo</string>
 </resources>

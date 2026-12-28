@@ -76,7 +76,7 @@ class DrawingView(context: Context, attrs: AttributeSet): View(context, attrs){
             //event will fire when the user stop and picks up their finger from the screen
             MotionEvent.ACTION_UP -> {
                 paths.add(drawPath)
-                //canvas.drawPath(drawPath, drawPaint) //Can you use for bitmap based saving
+                //canvas.drawPath(drawPath, drawPaint) //you can use for bitmap based saving
                 drawPath = FingerPath(color, brushSize)
             }
             else -> return false
