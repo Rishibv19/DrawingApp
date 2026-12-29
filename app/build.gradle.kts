@@ -32,6 +32,7 @@ android {
 }
 
 dependencies {
+    implementation(libs.colorpicker)
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.constraintlayout)

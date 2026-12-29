@@ -10,6 +10,9 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import android.graphics.Color
+import android.util.Log
+import com.github.dhaval2404.colorpicker.ColorPickerDialog
 
 class MainActivity : AppCompatActivity(), View.OnClickListener {
     private lateinit var drawingView: DrawingView
@@ -25,6 +28,7 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
         val greenButton = findViewById<ImageButton>(R.id.green_button)
         val blueButton = findViewById<ImageButton>(R.id.blue_button)
         val undoButton = findViewById<ImageButton>(R.id.undo_button)
+        val colorPickerButton = findViewById<ImageButton>(R.id.color_picker_button)
 
         brushButton = findViewById(R.id.brush_button)
         drawingView = findViewById(R.id.drawing_view)
@@ -36,6 +40,7 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
         greenButton.setOnClickListener(this)
         blueButton.setOnClickListener(this)
         undoButton.setOnClickListener(this)
+        colorPickerButton.setOnClickListener(this)
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -66,23 +71,38 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
         brushDialog.show()
     }
 
+    private fun showColorPickerDialog() {
+
+        ColorPickerDialog
+            .Builder(this)
+            .setTitle("Choose Color")
+            .setDefaultColor(R.color.black)
+            .setColorListener { color, colorHex ->
+                Log.d("Color Picker Some", colorHex)
+                drawingView.setColor(colorHex)
+
+            }
+            .show()
+    }
+
     override fun onClick(view: View?) {
         when(view?.id){
             R.id.purple_button -> {
-                drawingView.setColor("CE93D8")
+                drawingView.setColor("#CE93D8")
             }
             R.id.red_button -> {
-                drawingView.setColor("F8BBD0")
+                drawingView.setColor("#F8BBD0")
             }
             R.id.blue_button -> {
-                drawingView.setColor("90CAF9")
+                drawingView.setColor("#90CAF9")
             }
             R.id.green_button -> {
-                drawingView.setColor("A5D6A7")
+                drawingView.setColor("#A5D6A7")
             }
             R.id.undo_button -> {
                 drawingView.undoPath()
             }
+            R.id.color_picker_button -> showColorPickerDialog()
         }
     }
 }

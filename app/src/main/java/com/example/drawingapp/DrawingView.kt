@@ -105,7 +105,7 @@ class DrawingView(context: Context, attrs: AttributeSet): View(context, attrs){
     }
 
     fun setColor(newColor: String) {
-        color = Color.parseColor("#$newColor")
+        color = Color.parseColor(newColor)
         drawPath.color = color
     }
 
