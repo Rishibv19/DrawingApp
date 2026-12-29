@@ -109,5 +109,11 @@ class DrawingView(context: Context, attrs: AttributeSet): View(context, attrs){
         drawPath.color = color
     }
 
+    fun undoPath() {
+        if (paths.isNotEmpty()) {
+            paths.removeAt(paths.lastIndex)
+            invalidate()
+        }
+    }
     internal inner class FingerPath(var color: Int, var brushThickness: Float): Path()
 }

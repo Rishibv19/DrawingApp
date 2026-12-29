@@ -24,6 +24,7 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
         val redButton = findViewById<ImageButton>(R.id.red_button)
         val greenButton = findViewById<ImageButton>(R.id.green_button)
         val blueButton = findViewById<ImageButton>(R.id.blue_button)
+        val undoButton = findViewById<ImageButton>(R.id.undo_button)
 
         brushButton = findViewById(R.id.brush_button)
         drawingView = findViewById(R.id.drawing_view)
@@ -34,6 +35,7 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
         redButton.setOnClickListener(this)
         greenButton.setOnClickListener(this)
         blueButton.setOnClickListener(this)
+        undoButton.setOnClickListener(this)
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -77,6 +79,9 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
             }
             R.id.green_button -> {
                 drawingView.setColor("A5D6A7")
+            }
+            R.id.undo_button -> {
+                drawingView.undoPath()
             }
         }
     }
