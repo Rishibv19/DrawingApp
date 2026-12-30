@@ -1,5 +1,6 @@
 package com.example.drawingapp
 
+import android.widget.ImageView
 import android.app.Dialog
 import android.os.Bundle
 import android.view.View
@@ -12,6 +13,11 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import android.graphics.Color
 import android.util.Log
+import android.widget.Button
+import android.widget.Toast
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import com.github.dhaval2404.colorpicker.ColorPickerDialog
 
 class MainActivity : AppCompatActivity(), View.OnClickListener {
@@ -19,6 +25,20 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
     private lateinit var brushButton: ImageButton
     // Retains the selected brush size
     private var currentBrushSize = 10f
+    private lateinit var galleryButton: ImageButton
+    private lateinit var galleryImage: ImageView
+    private val pickImage =
+        registerForActivityResult(
+            ActivityResultContracts.PickVisualMedia()
+        ) { uri ->
+
+            if (uri != null) {
+                galleryImage.setImageURI(uri)
+            } else {
+                Log.d("PhotoPicker", "No image selected")
+            }
+        }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -32,6 +52,8 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
 
         brushButton = findViewById(R.id.brush_button)
         drawingView = findViewById(R.id.drawing_view)
+        galleryImage = findViewById(R.id.gallery_image)
+        galleryButton = findViewById(R.id.gallery_button)
         brushButton.setOnClickListener {
             showBrushChooseDialog()
         }
@@ -41,6 +63,7 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
         blueButton.setOnClickListener(this)
         undoButton.setOnClickListener(this)
         colorPickerButton.setOnClickListener(this)
+        galleryButton.setOnClickListener(this)
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -77,8 +100,8 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
             .Builder(this)
             .setTitle("Choose Color")
             .setDefaultColor(R.color.black)
-            .setColorListener { color, colorHex ->
-                Log.d("Color Picker Some", colorHex)
+            .setColorListener { _, colorHex ->
+                Log.d("Color Picker Hexcode", colorHex)
                 drawingView.setColor(colorHex)
 
             }
@@ -103,6 +126,13 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
                 drawingView.undoPath()
             }
             R.id.color_picker_button -> showColorPickerDialog()
+            R.id.gallery_button -> {
+                pickImage.launch(
+                    PickVisualMediaRequest(
+                        ActivityResultContracts.PickVisualMedia.ImageOnly
+                    )
+                )
+            }
         }
     }
 }
