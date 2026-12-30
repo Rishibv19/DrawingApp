@@ -11,6 +11,7 @@ import android.util.TypedValue
 import android.view.MotionEvent
 import android.view.View
 import androidx.core.graphics.createBitmap
+import android.graphics.RectF
 
 class DrawingView(context: Context, attrs: AttributeSet): View(context, attrs){
     //drawing path
@@ -25,6 +26,7 @@ class DrawingView(context: Context, attrs: AttributeSet): View(context, attrs){
     private lateinit var canvasBitmap: Bitmap
     private var brushSize: Float = 0.toFloat()
     private val paths = mutableListOf<FingerPath>()
+    private var imageBounds: RectF? = null
 
     init{
         setUpDrawing()
@@ -39,18 +41,28 @@ class DrawingView(context: Context, attrs: AttributeSet): View(context, attrs){
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        canvas.drawBitmap(canvasBitmap,0f,0f,drawPaint)
 
-        for(path in paths){
+        val bounds = imageBounds ?: return
+
+        canvas.save()
+
+        canvas.clipRect(bounds)
+
+        canvas.drawBitmap(canvasBitmap, 0f, 0f, drawPaint)
+
+        for (path in paths) {
             drawPaint.strokeWidth = path.brushThickness
             drawPaint.color = path.color
             canvas.drawPath(path, drawPaint)
         }
-        if(!drawPath.isEmpty){
+
+        if (!drawPath.isEmpty) {
             drawPaint.strokeWidth = drawPath.brushThickness
             drawPaint.color = drawPath.color
             canvas.drawPath(drawPath, drawPaint)
         }
+
+        canvas.restore()
     }
 
     override fun onTouchEvent(event: MotionEvent?): Boolean {
@@ -60,11 +72,17 @@ class DrawingView(context: Context, attrs: AttributeSet): View(context, attrs){
         when(event?.action){
             //event fired when we put the finger on the screen
             MotionEvent.ACTION_DOWN -> {
+
+                val bounds = imageBounds ?: return false
+
+                if (!bounds.contains(touchx!!, touchy!!)) {
+                    return false
+                }
+
                 drawPath.color = color
                 drawPath.brushThickness = brushSize
-
                 drawPath.reset()
-                drawPath.moveTo(touchx!!, touchy!!)
+                drawPath.moveTo(touchx, touchy)
             }
 
             //event keeps firing continuously when the user keeps moving his fingers on the screen
@@ -91,6 +109,11 @@ class DrawingView(context: Context, attrs: AttributeSet): View(context, attrs){
             newSize, resources.displayMetrics
         )
         drawPaint.strokeWidth = brushSize
+    }
+
+    fun setImageBounds(bounds: RectF) {
+        imageBounds = RectF(bounds)
+        invalidate()
     }
 
     private fun setUpDrawing(){

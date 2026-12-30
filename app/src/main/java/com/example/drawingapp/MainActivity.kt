@@ -19,6 +19,7 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import com.github.dhaval2404.colorpicker.ColorPickerDialog
+import android.graphics.RectF
 
 class MainActivity : AppCompatActivity(), View.OnClickListener {
     private lateinit var drawingView: DrawingView
@@ -33,7 +34,37 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
         ) { uri ->
 
             if (uri != null) {
+
                 galleryImage.setImageURI(uri)
+
+                galleryImage.post {
+
+                    val drawable = galleryImage.drawable ?: return@post
+
+                    val imageWidth = drawable.intrinsicWidth.toFloat()
+                    val imageHeight = drawable.intrinsicHeight.toFloat()
+
+                    val scale = minOf(
+                        galleryImage.width / imageWidth,
+                        galleryImage.height / imageHeight
+                    )
+
+                    val displayedWidth = imageWidth * scale
+                    val displayedHeight = imageHeight * scale
+
+                    val left = (galleryImage.width - displayedWidth) / 2f
+                    val top = (galleryImage.height - displayedHeight) / 2f
+
+                    val bounds = RectF(
+                        left,
+                        top,
+                        left + displayedWidth,
+                        top + displayedHeight
+                    )
+
+                    drawingView.setImageBounds(bounds)
+                }
+
             } else {
                 Log.d("PhotoPicker", "No image selected")
             }
