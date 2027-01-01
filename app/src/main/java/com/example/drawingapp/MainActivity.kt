@@ -2,6 +2,9 @@ package com.example.drawingapp
 
 import android.widget.ImageView
 import android.app.Dialog
+import android.content.ContentValues
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.os.Bundle
 import android.view.View
 import android.widget.ImageButton
@@ -20,6 +23,9 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import com.github.dhaval2404.colorpicker.ColorPickerDialog
 import android.graphics.RectF
+import android.net.Uri
+import android.provider.MediaStore
+import android.widget.FrameLayout
 
 class MainActivity : AppCompatActivity(), View.OnClickListener {
     private lateinit var drawingView: DrawingView
@@ -28,6 +34,7 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
     private var currentBrushSize = 10f
     private lateinit var galleryButton: ImageButton
     private lateinit var galleryImage: ImageView
+    private var selectedImageUri: Uri? = null
     private val pickImage =
         registerForActivityResult(
             ActivityResultContracts.PickVisualMedia()
@@ -35,6 +42,7 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
 
             if (uri != null) {
 
+                selectedImageUri = uri
                 galleryImage.setImageURI(uri)
 
                 galleryImage.post {
@@ -80,6 +88,7 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
         val blueButton = findViewById<ImageButton>(R.id.blue_button)
         val undoButton = findViewById<ImageButton>(R.id.undo_button)
         val colorPickerButton = findViewById<ImageButton>(R.id.color_picker_button)
+        val saveButton = findViewById<ImageButton>(R.id.save_button)
 
         brushButton = findViewById(R.id.brush_button)
         drawingView = findViewById(R.id.drawing_view)
@@ -95,11 +104,68 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
         undoButton.setOnClickListener(this)
         colorPickerButton.setOnClickListener(this)
         galleryButton.setOnClickListener(this)
+        saveButton.setOnClickListener(this)
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
+        }
+    }
+
+    private fun saveImage() {
+
+        val drawingArea = findViewById<FrameLayout>(R.id.drawing_area)
+        val galleryImage = findViewById<ImageView>(R.id.gallery_image)
+
+        if (galleryImage.drawable == null) {
+            Toast.makeText(this, "Please select an image first", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        // Create a Bitmap with the FrameLayout's dimensions
+        val bitmap = Bitmap.createBitmap(
+            drawingArea.width,
+            drawingArea.height,
+            Bitmap.Config.ARGB_8888
+        )
+
+        // Create a Canvas associated with this Bitmap
+        val canvas = Canvas(bitmap)
+
+        // Draw the entire FrameLayout onto the Bitmap
+        drawingArea.draw(canvas)
+
+        // Save the Bitmap to the gallery
+        saveBitmapToGallery(bitmap)
+    }
+
+    private fun saveBitmapToGallery(bitmap: Bitmap) {
+
+        val values = ContentValues().apply {
+            put(MediaStore.Images.Media.DISPLAY_NAME, "Drawing_${System.currentTimeMillis()}.png")
+            put(MediaStore.Images.Media.MIME_TYPE, "image/png")
+            put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/DrawingApp")
+        }
+
+        val uri = contentResolver.insert(
+            MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+            values
+        )
+
+        if (uri != null) {
+            contentResolver.openOutputStream(uri)?.use { outputStream ->
+
+                bitmap.compress(
+                    Bitmap.CompressFormat.PNG,
+                    100,
+                    outputStream
+                )
+
+                Toast.makeText(this, "Image saved successfully!", Toast.LENGTH_SHORT).show()
+            }
+        } else {
+            Toast.makeText(this, "Failed to save image", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -164,6 +230,7 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
                     )
                 )
             }
+            R.id.save_button -> saveImage()
         }
     }
 }

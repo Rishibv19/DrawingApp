@@ -108,7 +108,7 @@ class DrawingView(context: Context, attrs: AttributeSet): View(context, attrs){
             TypedValue.COMPLEX_UNIT_DIP,
             newSize, resources.displayMetrics
         )
-        drawPaint.strokeWidth = brushSize
+        //drawPaint.strokeWidth = brushSize
     }
 
     fun setImageBounds(bounds: RectF) {
